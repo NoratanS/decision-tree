@@ -75,8 +75,15 @@ Both print the error rate and confusion matrix of the unpruned and pruned tree o
 
 ### Classify new cases
 
+Put the cases in a file with the same columns, minus the decision. With `--header`, it needs the header line too. For example, `tests/data/golf-new.txt`:
+
+```
+outlook, temperature, humidity, windy
+sunny, 70, ?, false
+```
+
 ```bash
-uv run decision-tree classify tests/data/golf.txt new.txt --header --continuous humidity
+uv run decision-tree classify tests/data/golf.txt tests/data/golf-new.txt --header --continuous humidity
 ```
 
 ```
