@@ -200,6 +200,16 @@ DATASETS = [
         _class_first,
     ),
     Dataset(
+        "tic-tac-toe",
+        {"tic-tac-toe.data": f"{UCI}/tic-tac-toe/tic-tac-toe.data"},
+        _as_is,
+    ),
+    Dataset(
+        "breast-cancer",
+        {"breast-cancer.data": f"{UCI}/breast-cancer/breast-cancer.data"},
+        _class_first,
+    ),
+    Dataset(
         "adult",
         {
             "adult.data": f"{UCI}/adult/adult.data",

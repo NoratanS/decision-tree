@@ -130,6 +130,16 @@ The course gave two UCI datasets to test the solution on. Both are in `tests/dat
 | `tic_tac_toe_numeric.csv` | basic, numeric coding | 958 | the same squares coded `0`, `1`, `2` | last column: `1` / `0` |
 | `breast-cancer.data` | extended (*Rozszerzona*) | 286 | 9 discrete attributes, 9 Missing Values (`?`) | **first** column: `no-recurrence-events` / `recurrence-events` |
 
+### Quick check
+
+The benchmark splits each dataset into 10 parts, trains a tree on 9 and tests it on the one left out, until every part has been the test once. It repeats this 10 times with different random splits and reports the average error, so the result does not depend on one lucky split. Takes about 2 seconds:
+
+```bash
+uv run python benchmarks/benchmark.py tic-tac-toe breast-cancer
+```
+
+Expected pruned-tree error: about 14.7% on tic-tac-toe and 26.1% on breast cancer. Always predicting the majority class gives 34.7% and 29.7%.
+
 ### Tic-tac-toe
 
 ```bash
@@ -212,14 +222,14 @@ The tests check the script's hand calculations (Info, Gain, Split Info and Gain 
 
 ## Benchmark against published C4.5
 
-`benchmarks/benchmark.py` runs Quinlan's protocol (ten stratified 10-fold cross-validations; adult uses its own train/test split) on 12 UCI datasets, then compares the pruned-tree error with C4.5 Release 7 (Quinlan 1996, *JAIR* 4, Table 1).
+`benchmarks/benchmark.py` runs Quinlan's protocol (ten stratified 10-fold cross-validations; adult uses its own train/test split) on 14 UCI datasets, including the two course datasets, then compares the pruned-tree error with C4.5 Release 7 (Quinlan 1996, *JAIR* 4, Table 1).
 
 ```bash
 uv run python benchmarks/benchmark.py              # all datasets, about 30 s
 uv run python benchmarks/benchmark.py iris glass   # some of them
 ```
 
-Results from 2026-11-15 (`-m 2 -c 25 --quinlan-gain-filter`):
+Results from 2026-12-12 (`-m 2 -c 25 --quinlan-gain-filter`):
 
 | Dataset | Cases | Pruned error % | C4.5 ref % | Difference |
 |---|---:|---:|---:|---:|
@@ -235,6 +245,8 @@ Results from 2026-11-15 (`-m 2 -c 25 --quinlan-gain-filter`):
 | car | 1728 | 7.30 ± 0.11 | – | |
 | mushroom | 8124 | 0.00 | – | |
 | vote | 435 | 3.52 ± 0.08 | – | |
+| tic-tac-toe | 958 | 14.65 ± 0.44 | – | |
+| breast-cancer | 286 | 26.08 ± 0.26 | – | |
 
 All 9 datasets with a published reference are within 3 percentage points of it. Exact equality is not expected, because the fold assignment differs from Quinlan's.
 
