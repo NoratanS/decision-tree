@@ -120,6 +120,53 @@ Type inference: text is discrete. Whole numbers are discrete when a column has a
 | `--no-prune` | | Keep only the unpruned tree |
 | `--plain` | | Plain text instead of Rich output (automatic when piped) |
 
+## Course datasets
+
+The course gave two UCI datasets to test the solution on. Both are in `tests/data/`.
+
+| File | Version | Cases | Attributes | Decision |
+|---|---|---:|---|---|
+| `tic-tac-toe.data` | basic (*Podstawowa*) | 958 | 9 board squares: `x`, `o`, `b` (blank) | last column: `positive` / `negative` |
+| `tic_tac_toe_numeric.csv` | basic, numeric coding | 958 | the same squares coded `0`, `1`, `2` | last column: `1` / `0` |
+| `breast-cancer.data` | extended (*Rozszerzona*) | 286 | 9 discrete attributes, 9 Missing Values (`?`) | **first** column: `no-recurrence-events` / `recurrence-events` |
+
+### Tic-tac-toe
+
+```bash
+uv run decision-tree stats tests/data/tic-tac-toe.data
+uv run decision-tree train tests/data/tic-tac-toe.data --split 0.7 --seed 42
+uv run decision-tree train tests/data/tic-tac-toe.data -m 1 --no-prune --split 0.7 --seed 42  # course mode
+```
+
+`tic_tac_toe_numeric.csv` runs the same way and gives the same trees and error rates: the `0/1/2` columns have 3 distinct values each, so they load as discrete.
+
+### Breast cancer
+
+The decision is in the first column, so name it with `--decision a1`:
+
+```bash
+uv run decision-tree stats tests/data/breast-cancer.data --decision a1
+uv run decision-tree train tests/data/breast-cancer.data --decision a1 --split 0.7 --seed 42
+```
+
+Missing Values (8 in `a6`, 1 in `a9`) are found without any option.
+
+### Results
+
+70/30 hold-out, `--seed 42`, default options (`-m 2 -c 25`) unless stated:
+
+| Dataset | Tree | Size | Training error | Test error |
+|---|---|---:|---:|---:|
+| tic-tac-toe | unpruned | 232 | 5.7% | 18.5% |
+| tic-tac-toe | pruned | 136 | 8.5% | 18.5% |
+| tic-tac-toe | course mode (`-m 1 --no-prune`) | 340 | 0.0% | 16.4% |
+| breast-cancer | unpruned | 137 | 9.5% | 37.2% |
+| breast-cancer | pruned | 10 | 19.5% | 31.4% |
+
+Course mode reaches 0% training error on tic-tac-toe because the data has no contradictory cases. Breast cancer is a hard dataset: always predicting the majority class (`no-recurrence-events`, 201 of 286 cases) gives about 30% error. Pruning cuts its tree from 137 nodes to 10 and lowers the test error.
+
+Sources: [Tic-Tac-Toe Endgame](https://archive.ics.uci.edu/dataset/101/tic+tac+toe+endgame) (UCI #101) and [Breast Cancer](https://archive.ics.uci.edu/dataset/14/breast+cancer) (UCI #14, Ljubljana). The `source.txt` in the course's breast cancer zip links to Breast Cancer Wisconsin (Diagnostic), UCI #17, but the file is the Ljubljana dataset.
+
 ## Python API
 
 ```python
